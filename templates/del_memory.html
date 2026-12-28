@@ -1,0 +1,16 @@
+{% extends "layout.html" %}
+
+{% block title %}
+    Delete memory
+{% endblock %}
+
+{% block main %}
+    <h3>Delte memory</h3>
+    <form action="/del_memory" method="post">
+        <br>
+        <input class="form-control mx-auto w-auto" type="password" name="password" placeholder="Password" selected autocomplete="off"> 
+        <br>
+        <button class="btn btn-primary" type="submit" >Delete</button>
+    </form>
+
+{% endblock %}

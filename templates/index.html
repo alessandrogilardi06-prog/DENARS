@@ -1,0 +1,289 @@
+{% extends "layout.html" %}
+
+{% block title %}
+    Home
+{% endblock %}
+
+{% block main %}
+    <h2>Benvenuto {{username}}</h2>
+
+
+    <!-- 1. Import della libreria -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script> 
+
+    <!-- 2. Contenitore dove apparirà il grafico -->
+    <br>
+    <br>
+    <h3>Money flows</h3>
+    <canvas id="chart1"
+    data-labels = '{{labels | tojson}}'
+    data-inflows = '{{inflows | tojson}}'
+    data-outflows = '{{outflows | tojson}}'
+    >
+    </canvas>
+    <br>
+    <br>
+    <br>
+    <br>
+    <table class="tr">
+        <tr class="">
+            <td class="td" style="width:60%;">
+                <h3 >Types of transaction</h3>
+                <br>
+                <input type="button" class="types_button b_green" id="b_inflows" value="inflows">
+                <input type="button" class="types_button " id="b_all" value="all">
+                <input type="button" class="types_button b_red" id="b_outflows" value="outflows">
+                <br>
+                <br>
+                <div style="width: 100%; ">
+                    <canvas id="chart2"
+                    data-types = '{{types | tojson}}'
+                    data-count = '{{count | tojson}}'
+                    
+                    data-types_single_inflow = '{{types_single_inflow | tojson}}'
+                    data-count_single_inflow = '{{count_single_inflow | tojson}}'
+                    
+                    data-types_single_outflow = '{{types_single_outflow | tojson}}'
+                    data-count_single_outflow = '{{count_single_outflow | tojson}}'
+                    >
+                    </canvas>
+                </div>
+            </td>
+            <td class="td" style="width:40%; ">
+                <h2> Average monthly outflow: {{average_m_outflow}}</h2>
+                <br>
+                <h2>Yearly outflow: </h2>
+                <h2>{{tot_outflow}}</h2>
+            </td>
+        </tr>
+    </table>
+    
+    <br>
+    <br>
+    <br>
+    <br>
+    <br>
+    <br>
+    <div style="width: 100%; height: 230px;">
+        <canvas id="chart3"
+        data-month = '{{month | tojson}}'
+        data-m_outflow = '{{m_outflow | tojson}}'
+        >
+        </canvas>
+    </div>
+    <br>
+    <br>
+    
+    <br>
+    <input type="range" id="range_min" min="0" max="{{month|length-1}}" step="1" value="0">
+    <p>Min: <output id="min"></output></p>
+    
+    <input type="range" id="range_max" min="0" max="{{month|length-1}}" step="1" value="{{month|length-1}}">
+    <p>Max: <output id="max"></output></p>
+    <br>
+    <br>
+    <br>
+    <br>
+    <br>
+    <br>
+    <div style="width: 100%; height: 230px;">
+        <canvas id="chart4"
+        data-month2 = '{{month2 | tojson}}'
+        data-m_inflow = '{{m_inflow | tojson}}'
+        >
+        </canvas>
+    </div>
+    <br>
+    <br>
+    
+    <br>
+    <input type="range" id="range_min2" min="0" max="{{month2|length-1}}" step="1" value="0">
+    <p>Min: <output id="min2"></output></p>
+    
+    <input type="range" id="range_max2" min="0" max="{{month2|length-1}}" step="1" value="{{month2|length-1}}">
+    <p>Max: <output id="max2"></output></p>
+    <!-- 3. Codice JavaScript -->
+    <script>
+
+        /* CHARTTTTTTTTT*/
+        const chart = document.querySelector("#chart1");
+        const labels = JSON.parse(chart.dataset.labels);
+        const inflows = JSON.parse(chart.dataset.inflows);
+        const outflows = JSON.parse(chart.dataset.outflows);
+
+        new Chart(chart, {
+        type: "bar",   
+        data: {
+            labels: labels,          
+            datasets: [{
+                label: "inflows", 
+                data: inflows,           
+                backgroundColor: "green" 
+                },
+                {
+                label: "outflows", 
+                data: outflows,           
+                backgroundColor: "red"
+                }]
+                },
+        options: {
+            responsive: true,           
+                }
+        });
+
+        const chart2 = document.querySelector("#chart2");
+        const types = JSON.parse(chart2.dataset.types)
+        const count = JSON.parse(chart2.dataset.count)
+
+        const c2 = new Chart(chart2, {
+        type: "doughnut",   
+        data: {
+            labels: types,          
+            datasets: [{
+                label: "count of operations", 
+                data: count,           
+                
+                }]
+                },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,          
+                }
+        });
+
+
+        const chart3 = document.querySelector("#chart3");
+        const month = JSON.parse(chart3.dataset.month);
+        const m_outflow = JSON.parse(chart3.dataset.m_outflow);
+        let month_slice = month;
+        let m_outflow_slice = m_outflow;
+
+        const c3 = new Chart(chart3, {
+        type: "bar",   
+        data: {
+            labels: month_slice,          
+            datasets: [{
+                label: "monthly outflows", 
+                data: m_outflow_slice,           
+                backgroundColor: "red" 
+                }]
+                },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,            
+                }
+        });
+
+
+        const chart4 = document.querySelector("#chart4");
+        const month2 = JSON.parse(chart4.dataset.month2);
+        const m_inflow = JSON.parse(chart4.dataset.m_inflow);
+        let month2_slice = month2;
+        let m_inflow_slice = m_inflow;
+
+        const c4 = new Chart(chart4, {
+        type: "bar",   
+        data: {
+            labels: month2_slice,          
+            datasets: [{
+                label: "monthly inflows", 
+                data: m_inflow_slice,           
+                backgroundColor: "green" 
+                }]
+                },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,            
+                }
+        });
+
+        const range_min = document.querySelector("#range_min");
+        const min = document.querySelector("#min");
+        
+        const range_max = document.querySelector("#range_max");
+        const max = document.querySelector("#max");
+
+
+
+        /* creating the range input to modify the chart*/
+        function updatechart3(){
+            month_slice = month.slice(parseInt(range_min.value),parseInt(range_max.value)+1)
+            m_outflow_slice = m_outflow.slice(parseInt(range_min.value),parseInt(range_max.value)+1)
+            c3.data.labels = month_slice
+            c3.data.datasets[0].data = m_outflow_slice
+            c3.update()
+        }
+
+        function updatechart4(){
+            month2_slice = month2.slice(parseInt(range_min2.value),parseInt(range_max2.value)+1)
+            m_inflow_slice = m_inflow.slice(parseInt(range_min2.value),parseInt(range_max2.value)+1)
+            c4.data.labels = month2_slice
+            c4.data.datasets[0].data = m_inflow_slice
+            c4.update()
+        }
+
+        min.textContent = month[range_min.value];
+        range_min.addEventListener("input", (event) => {
+            min.textContent = month[event.target.value];
+            updatechart3();
+        })
+        
+        max.textContent = month[range_max.value];
+        range_max.addEventListener("input", (event) => {
+            max.textContent = month[event.target.value];
+            updatechart3();
+        })
+
+        const range_min2 = document.querySelector("#range_min2");
+        const min2 = document.querySelector("#min2");
+        
+        const range_max2 = document.querySelector("#range_max2");
+        const max2 = document.querySelector("#max2");
+
+        min2.textContent = month2[range_min2.value];
+        range_min2.addEventListener("input", (event) => {
+            min2.textContent = month2[event.target.value];
+            updatechart4();
+            
+        })
+        
+        max2.textContent = month2[range_max2.value];
+        range_max2.addEventListener("input", (event) => {
+            max2.textContent = month2[event.target.value];
+            updatechart4();
+        })
+
+        const b_a = document.querySelector("#b_all");
+        const b_i = document.querySelector("#b_inflows");
+        const b_o = document.querySelector("#b_outflows");
+
+        const types_single_inflow = JSON.parse(chart2.dataset.types_single_inflow);
+        const count_single_inflow = JSON.parse(chart2.dataset.count_single_inflow);
+        const types_single_outflow = JSON.parse(chart2.dataset.types_single_outflow);
+        const count_single_outflow = JSON.parse(chart2.dataset.count_single_outflow);
+        
+        b_a.addEventListener("click", (event) => {
+            c2.data.datasets[0].data = count;
+            c2.data.labels = types;
+            c2.update()
+        })
+
+        b_i.addEventListener("click", (event) => {
+            c2.data.datasets[0].data = count_single_inflow;
+            c2.data.labels = types_single_inflow;
+            c2.update()
+        })
+
+        b_o.addEventListener("click", (event) => {
+            c2.data.datasets[0].data = count_single_outflow;
+            c2.data.labels = types_single_outflow;
+            c2.update()
+        })
+
+
+
+
+
+        // used AI for helping me with the command in the script part.
+    </script>
+{% endblock %}
